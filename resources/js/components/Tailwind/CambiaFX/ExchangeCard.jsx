@@ -95,40 +95,88 @@ const ExchangeCard = ({
         return () => clearTimeout(timer);
     }, [amount1]);
 
-    // Cargar tipos de cambio iniciales
+    // Ref siempre actualizado para evitar stale closures en polling e hidratación en vivo
+    const liveRefreshRef = useRef({});
     useEffect(() => {
-        const init = async () => {
-            // Si no vinieron rates por props o están en 0, consultar API
-            if (!initialRates || currentRates.compra === '0.0000') {
-                await initializeExchangeRates();
-            } else {
-                updateCurrentRates();
+        liveRefreshRef.current = {
+            updateCurrentRates,
+            calculateExchange,
+            amount1,
+            couponInfo,
+            promotionalCode,
+        };
+    });
+
+    // Cargar tipos de cambio iniciales y mantener sincronización en tiempo real
+    useEffect(() => {
+        let isMounted = true;
+
+        const syncLiveRates = async () => {
+            try {
+                const hasActiveCoupon = Boolean(
+                    liveRefreshRef.current.couponInfo || liveRefreshRef.current.promotionalCode
+                );
+                await CambiaFXService.getExchangeRates(hasActiveCoupon);
+                if (!isMounted) return;
+
+                liveRefreshRef.current.updateCurrentRates?.();
+                const currentAmount = liveRefreshRef.current.amount1;
+                if (currentAmount) {
+                    liveRefreshRef.current.calculateExchange?.('O', currentAmount);
+                }
+            } catch (e) {
+                // Error silencioso en producción
             }
+        };
+
+        const init = async () => {
+            // 1. Pintado instantáneo si ya vinieron tasas en el HTML inicial (para no degradar LCP)
+            if (initialRates && currentRates.compra !== '0.0000') {
+                liveRefreshRef.current.updateCurrentRates?.();
+                if (amount1) {
+                    liveRefreshRef.current.calculateExchange?.('O', amount1);
+                }
+            }
+
             checkUrlCoupon();
 
             // Sincronizar apps si vinieron por props, o cargar vía API como fallback
             if (propsApps && propsApps.length > 0) {
                 setApps(propsApps);
             } else {
-                await fetchApps();
+                fetchApps();
             }
 
-            // Calcular inmediatamente sin delay artificial
-            if (amount1) {
-                calculateExchange('O', amount1);
-            }
+            // 2. Consultar SIEMPRE la API en vivo al montar (sin esperar al primer intervalo)
+            //    para reemplazar de inmediato cualquier tasa cacheada en Cloudflare/Laravel
+            await syncLiveRates();
         };
         init();
 
-        // Refresco silencioso en background cada 30 segundos sin bloquear render
-        const intervalId = setInterval(async () => {
-            try {
-                await CambiaFXService.getExchangeRates();
-                updateCurrentRates();
-            } catch (e) {}
-        }, 30000);
+        // 3. Refresco en segundo plano cada 15 segundos (solo si la pestaña está visible)
+        const intervalId = setInterval(() => {
+            if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+                syncLiveRates();
+            }
+        }, 15000);
 
-        return () => clearInterval(intervalId);
+        // 4. Refresco inmediato al volver a la pestaña del navegador
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                syncLiveRates();
+            }
+        };
+        if (typeof document !== 'undefined') {
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+        }
+
+        return () => {
+            isMounted = false;
+            clearInterval(intervalId);
+            if (typeof document !== 'undefined') {
+                document.removeEventListener('visibilitychange', handleVisibilityChange);
+            }
+        };
     }, []);
 
     // Actualizar TC cuando cambie el tipo de operación

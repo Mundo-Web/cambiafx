@@ -9,7 +9,7 @@ class CambiaFXService {
         this.idParCurrency = 1;
     }
 
-    setInitialRates(realTimeData) {
+    setInitialRates(realTimeData, preserveCouponData = false) {
         if (!Array.isArray(realTimeData) || realTimeData.length === 0) {
             return null;
         }
@@ -26,7 +26,9 @@ class CambiaFXService {
         }));
 
         this.tcBase = processedData;
-        this.tcData = [...processedData];
+        if (!preserveCouponData || this.tcData.length === 0) {
+            this.tcData = [...processedData];
+        }
 
         if (processedData.length > 0) {
             this.tcBaseOriginal = {
@@ -41,11 +43,12 @@ class CambiaFXService {
         return null;
     }
 
-    async getExchangeRates() {
+    async getExchangeRates(preserveCouponData = false) {
         try {
             const response = await axios.get(`${this.baseURL}/getTcCustomerNoAuth`, {
                 params: {
-                    idParCurrency: this.idParCurrency
+                    idParCurrency: this.idParCurrency,
+                    _t: Date.now()
                 },
                 timeout: 8000,
                 headers: {
@@ -66,10 +69,15 @@ class CambiaFXService {
                 throw new Error('No se obtuvieron datos de tipos de cambio');
             }
             
-            this.setInitialRates(realTimeData);
+            this.setInitialRates(realTimeData, preserveCouponData);
             return this.tcData;
             
         } catch (error) {
+            // Si ya tenemos tasas válidas en memoria, no sobreescribir con fallback estático
+            if (this.tcBase && this.tcBase.length > 0) {
+                return this.tcData;
+            }
+
             const fallbackData = [
                 { id: 1, desde: 0, hasta: 1000, tc_compra: 3.5330, tc_venta: 3.5650 },
                 { id: 2, desde: 1001, hasta: 5000, tc_compra: 3.5340, tc_venta: 3.5660 },
@@ -101,7 +109,8 @@ class CambiaFXService {
             const response = await axios.get(`${this.baseURL}/getTcCustomerNoAuth`, {
                 params: {
                     idParCurrency: this.idParCurrency,
-                    codePromo: couponCode
+                    codePromo: couponCode,
+                    _t: Date.now()
                 },
                 timeout: 8000,
                 headers: {
