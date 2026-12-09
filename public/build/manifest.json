@@ -67,13 +67,13 @@
       "_proxy-Bd6hfly4.js"
     ]
   },
-  "_ComparisonTable-Cu8qJHBb.js": {
-    "file": "assets/ComparisonTable-Cu8qJHBb.js",
+  "_ComparisonTable-B9HvNP0N.js": {
+    "file": "assets/ComparisonTable-B9HvNP0N.js",
     "name": "ComparisonTable",
     "imports": [
       "resources/js/Admin/FileViewer.jsx",
       "_vendor-swiper-BsdpLRbo.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_proxy-Bd6hfly4.js"
     ]
   },
@@ -108,13 +108,13 @@
     "file": "assets/DxButton-CkntFyfB.js",
     "name": "DxButton"
   },
-  "_ExchangeCard-Cu5XWQU8.js": {
-    "file": "assets/ExchangeCard-Cu5XWQU8.js",
+  "_ExchangeCard-BgVUm0hO.js": {
+    "file": "assets/ExchangeCard-BgVUm0hO.js",
     "name": "ExchangeCard",
     "imports": [
       "resources/js/Admin/FileViewer.jsx",
       "_vendor-swiper-BsdpLRbo.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "resources/js/ExchangeCardExample.jsx",
       "_Header-OdXgOOHg.js",
       "_CreateReactScript-C92P6Zh9.js",
@@ -177,15 +177,15 @@
       "resources/js/components/Tailwind/Header/MegaMenuPopup.jsx"
     ]
   },
-  "_HeroSecction-T-65dngF.js": {
-    "file": "assets/HeroSecction-T-65dngF.js",
+  "_HeroSecction-DXOxTDJU.js": {
+    "file": "assets/HeroSecction-DXOxTDJU.js",
     "name": "HeroSecction",
     "imports": [
       "resources/js/Admin/FileViewer.jsx",
       "_vendor-swiper-BsdpLRbo.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_TextWithHighlight-D1VolP-r.js",
-      "_ExchangeCard-Cu5XWQU8.js",
+      "_ExchangeCard-BgVUm0hO.js",
       "_proxy-Bd6hfly4.js"
     ]
   },
@@ -285,8 +285,8 @@
     "file": "assets/Number2Currency-DExzICY3.js",
     "name": "Number2Currency"
   },
-  "_OptimizedImage-BqmqnKDh.js": {
-    "file": "assets/OptimizedImage-BqmqnKDh.js",
+  "_OptimizedImage-BtAxJpLs.js": {
+    "file": "assets/OptimizedImage-BtAxJpLs.js",
     "name": "OptimizedImage",
     "imports": [
       "_axios-gpmI2xE-.js",
@@ -2161,7 +2161,7 @@
     ]
   },
   "resources/js/BlogArticle.jsx": {
-    "file": "assets/BlogArticle-DruVA8xO.js",
+    "file": "assets/BlogArticle-DcaWhFCE.js",
     "name": "BlogArticle",
     "src": "resources/js/BlogArticle.jsx",
     "isEntry": true,
@@ -2177,7 +2177,7 @@
       "_PostCard-BHtIyDL8.js",
       "_TextWithHighlight-D1VolP-r.js",
       "_General-BiyraGTO.js",
-      "_ExchangeCard-Cu5XWQU8.js",
+      "_ExchangeCard-BgVUm0hO.js",
       "resources/js/components/Tailwind/CambiaFX/PrimeraOperacionSection.jsx",
       "_CintilloSection-e8bW_vW1.js",
       "resources/js/ExchangeCardExample.jsx",
@@ -2189,7 +2189,7 @@
       "_preload-helper-zxlSl3R8.js",
       "_BasicRest-i7Setc7I.js",
       "_useTranslation-v-ApN2yy.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_globe-DyHOOXB2.js",
       "_phone-CDajW7Uk.js"
     ]
@@ -2626,7 +2626,7 @@
     ]
   },
   "resources/js/Home.jsx": {
-    "file": "assets/Home-BIVauFQs.js",
+    "file": "assets/Home-ChcH0D1C.js",
     "name": "Home",
     "src": "resources/js/Home.jsx",
     "isEntry": true,
@@ -2638,7 +2638,7 @@
       "_Base-Bxl5Q07Z.js",
       "_Header-OdXgOOHg.js",
       "_useTranslation-v-ApN2yy.js",
-      "_HeroSecction-T-65dngF.js",
+      "_HeroSecction-DXOxTDJU.js",
       "_CintilloSection-e8bW_vW1.js",
       "_proxy-Bd6hfly4.js",
       "_axios-gpmI2xE-.js",
@@ -2649,9 +2649,9 @@
       "_createLucideIcon-DSt65Q26.js",
       "_globe-DyHOOXB2.js",
       "_phone-CDajW7Uk.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_TextWithHighlight-D1VolP-r.js",
-      "_ExchangeCard-Cu5XWQU8.js"
+      "_ExchangeCard-BgVUm0hO.js"
     ],
     "dynamicImports": [
       "resources/js/components/Apps/AppStoreBanner.jsx",
@@ -2667,7 +2667,7 @@
     ]
   },
   "resources/js/HomeEmpresa.jsx": {
-    "file": "assets/HomeEmpresa-BTsyJ4ih.js",
+    "file": "assets/HomeEmpresa-Bi52JaF3.js",
     "name": "HomeEmpresa",
     "src": "resources/js/HomeEmpresa.jsx",
     "isEntry": true,
@@ -2684,13 +2684,13 @@
       "_index-DaVNlxiP.js",
       "resources/js/components/Appointment/ModalAppointment.jsx",
       "resources/js/ExchangeCardExample.jsx",
-      "_HeroSecction-T-65dngF.js",
+      "_HeroSecction-DXOxTDJU.js",
       "resources/js/components/Tailwind/CambiaFX/PrimeraOperacionSection.jsx",
       "resources/js/components/Tailwind/CambiaFX/FuncionSection.jsx",
       "resources/js/components/Tailwind/CambiaFX/CuponesSection.jsx",
       "resources/js/components/Tailwind/CambiaFX/BlogSection.jsx",
       "_CintilloSection-e8bW_vW1.js",
-      "_ExchangeCard-Cu5XWQU8.js",
+      "_ExchangeCard-BgVUm0hO.js",
       "_TextWithHighlight-D1VolP-r.js",
       "_proxy-Bd6hfly4.js",
       "_chevron-right-DNdMPlrf.js",
@@ -2706,7 +2706,7 @@
       "_chevron-down-D48FdfXu.js",
       "_globe-DyHOOXB2.js",
       "_phone-CDajW7Uk.js",
-      "_OptimizedImage-BqmqnKDh.js"
+      "_OptimizedImage-BtAxJpLs.js"
     ]
   },
   "resources/js/InfoProductos.jsx": {
@@ -2828,7 +2828,7 @@
     ]
   },
   "resources/js/Landings/CasaDeCambioDigital.jsx": {
-    "file": "assets/CasaDeCambioDigital-npaqyheh.js",
+    "file": "assets/CasaDeCambioDigital-BP7lMPsr.js",
     "name": "CasaDeCambioDigital",
     "src": "resources/js/Landings/CasaDeCambioDigital.jsx",
     "isEntry": true,
@@ -2842,7 +2842,7 @@
       "_Footer-BbW-zo8m.js",
       "_useTranslation-v-ApN2yy.js",
       "_CintilloSection-e8bW_vW1.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "resources/js/ExchangeCardExample.jsx",
       "_General-BiyraGTO.js",
       "_BasicRest-i7Setc7I.js",
@@ -2865,7 +2865,7 @@
     ]
   },
   "resources/js/Landings/CompraVentaDolares.jsx": {
-    "file": "assets/CompraVentaDolares-B1B8qiwC.js",
+    "file": "assets/CompraVentaDolares-BWbu3J1P.js",
     "name": "CompraVentaDolares",
     "src": "resources/js/Landings/CompraVentaDolares.jsx",
     "isEntry": true,
@@ -2879,7 +2879,7 @@
       "_Footer-BbW-zo8m.js",
       "_useTranslation-v-ApN2yy.js",
       "_CintilloSection-e8bW_vW1.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "resources/js/ExchangeCardExample.jsx",
       "_General-BiyraGTO.js",
       "_BasicRest-i7Setc7I.js",
@@ -2900,7 +2900,7 @@
     ]
   },
   "resources/js/Landings/SolesADolares.jsx": {
-    "file": "assets/SolesADolares-6mrU2gTh.js",
+    "file": "assets/SolesADolares-SgNURsk0.js",
     "name": "SolesADolares",
     "src": "resources/js/Landings/SolesADolares.jsx",
     "isEntry": true,
@@ -2914,11 +2914,11 @@
       "_Footer-BbW-zo8m.js",
       "_useTranslation-v-ApN2yy.js",
       "_CintilloSection-e8bW_vW1.js",
-      "_ExchangeCard-Cu5XWQU8.js",
+      "_ExchangeCard-BgVUm0hO.js",
       "_TextWithHighlight-D1VolP-r.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_FAQSection-JulfNFdI.js",
-      "_ComparisonTable-Cu8qJHBb.js",
+      "_ComparisonTable-B9HvNP0N.js",
       "_proxy-Bd6hfly4.js",
       "_axios-gpmI2xE-.js",
       "_General-BiyraGTO.js",
@@ -2966,7 +2966,7 @@
     ]
   },
   "resources/js/Landings/TipoDeCambioHoy.jsx": {
-    "file": "assets/TipoDeCambioHoy-D08JEdeJ.js",
+    "file": "assets/TipoDeCambioHoy-u5Q4Wbhk.js",
     "name": "TipoDeCambioHoy",
     "src": "resources/js/Landings/TipoDeCambioHoy.jsx",
     "isEntry": true,
@@ -2980,11 +2980,11 @@
       "_Footer-BbW-zo8m.js",
       "_useTranslation-v-ApN2yy.js",
       "_CintilloSection-e8bW_vW1.js",
-      "_ExchangeCard-Cu5XWQU8.js",
+      "_ExchangeCard-BgVUm0hO.js",
       "_TextWithHighlight-D1VolP-r.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_FAQSection-JulfNFdI.js",
-      "_ComparisonTable-Cu8qJHBb.js",
+      "_ComparisonTable-B9HvNP0N.js",
       "_proxy-Bd6hfly4.js",
       "_axios-gpmI2xE-.js",
       "_General-BiyraGTO.js",
@@ -3411,14 +3411,14 @@
     ]
   },
   "resources/js/components/Tailwind/CambiaFX/BlogSection.jsx": {
-    "file": "assets/BlogSection-DMbCrFP2.js",
+    "file": "assets/BlogSection-DvFjbU6D.js",
     "name": "BlogSection",
     "src": "resources/js/components/Tailwind/CambiaFX/BlogSection.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/Admin/FileViewer.jsx",
       "_vendor-swiper-BsdpLRbo.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_TextWithHighlight-D1VolP-r.js",
       "_proxy-Bd6hfly4.js",
       "_Header-OdXgOOHg.js",
@@ -3436,14 +3436,14 @@
     ]
   },
   "resources/js/components/Tailwind/CambiaFX/CuponesSection.jsx": {
-    "file": "assets/CuponesSection-DIpRUaBi.js",
+    "file": "assets/CuponesSection-B-WaJdhh.js",
     "name": "CuponesSection",
     "src": "resources/js/components/Tailwind/CambiaFX/CuponesSection.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/Admin/FileViewer.jsx",
       "_TextWithHighlight-D1VolP-r.js",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_vendor-swiper-BsdpLRbo.js",
       "_proxy-Bd6hfly4.js",
       "_axios-gpmI2xE-.js"
@@ -3497,7 +3497,7 @@
     ]
   },
   "resources/js/components/Tailwind/CambiaFX/PrimeraOperacionSection.jsx": {
-    "file": "assets/PrimeraOperacionSection-UAc2IVsU.js",
+    "file": "assets/PrimeraOperacionSection-ZowTY61F.js",
     "name": "PrimeraOperacionSection",
     "src": "resources/js/components/Tailwind/CambiaFX/PrimeraOperacionSection.jsx",
     "isDynamicEntry": true,
@@ -3506,7 +3506,7 @@
       "_vendor-swiper-BsdpLRbo.js",
       "_TextWithHighlight-D1VolP-r.js",
       "resources/js/ExchangeCardExample.jsx",
-      "_OptimizedImage-BqmqnKDh.js",
+      "_OptimizedImage-BtAxJpLs.js",
       "_proxy-Bd6hfly4.js",
       "_General-BiyraGTO.js",
       "_BasicRest-i7Setc7I.js",
