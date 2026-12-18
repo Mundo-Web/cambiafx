@@ -157,7 +157,7 @@ const PopupManager = () => {
 
                     {/* Descripción */}
                     {currentPopup.description && (
-                        <p className="text-neutral-light mb-4 text-center font-paragraph leading-relaxed whitespace-nowrap">
+                        <p className="text-neutral-light mb-4 text-center font-paragraph leading-relaxed whitespace-pre-line">
                             {currentPopup.description}
                         </p>
                     )}
@@ -166,7 +166,7 @@ const PopupManager = () => {
                     {currentPopup.link ? (
                         <button
                             onClick={handlePopupClick}
-                            className="w-full py-3 bg-gradient-to-r from-constrast to-constrast/90 text-primary rounded-2xl font-bold text-sm hover:shadow-lg hover:shadow-constrast/30 transition-all duration-300 font-title"
+                            className="w-full py-3 bg-gradient-to-r from-constrast to-constrast /90 text-primary rounded-2xl font-bold text-sm hover:shadow-lg hover:shadow-constrast/30 transition-all duration-300 font-title"
                         >
                             Ver más información
                         </button>
@@ -189,7 +189,7 @@ const PopupManager = () => {
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 };
 
