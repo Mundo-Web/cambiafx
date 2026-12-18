@@ -14,7 +14,7 @@ const PopupManager = () => {
     const loadPopups = async () => {
         try {
             const response = await axios.get('/api/ads/today');
-            
+
             if (response.data && response.data.length > 0) {
                 setPopups(response.data);
                 schedulePopups(response.data);
@@ -25,25 +25,25 @@ const PopupManager = () => {
     };
 
     const schedulePopups = (popupsData) => {
-       
-        
+
+
         // Separar popups por tipo
-        const immediatePopups = popupsData.filter(popup => 
+        const immediatePopups = popupsData.filter(popup =>
             popup.actions === 0 && (popup.seconds === 0 || popup.seconds === null)
         );
-        const delayedPopups = popupsData.filter(popup => 
+        const delayedPopups = popupsData.filter(popup =>
             popup.actions === 0 && popup.seconds > 0
         );
-        
+
         // Mostrar popups inmediatos
         if (immediatePopups.length > 0) {
             showPopup(immediatePopups[0]);
         }
-        
+
         // Programar popups con delay
         delayedPopups.forEach(popup => {
             const delay = popup.seconds * 1000;
-         
+
             setTimeout(() => {
                 showPopup(popup);
             }, delay);
@@ -53,23 +53,23 @@ const PopupManager = () => {
     const showPopup = (popup) => {
         setCurrentPopup(popup);
         setIsVisible(true);
-        
+
         // Usar la duración configurada del popup o 10 segundos por defecto
         const displayDuration = (popup.duration || 10) * 1000;
-        
+
         // Auto-cerrar después del tiempo configurado
         const autoCloseTimeout = setTimeout(() => {
             closePopup();
         }, displayDuration);
-        
+
         setTimeoutId(autoCloseTimeout);
     };
 
     const closePopup = () => {
-       
+
         setIsVisible(false);
         setCurrentPopup(null);
-        
+
         if (timeoutId) {
             clearTimeout(timeoutId);
             setTimeoutId(null);
@@ -93,20 +93,20 @@ const PopupManager = () => {
     useEffect(() => {
         const handleCartAction = (event) => {
             const { itemId } = event.detail;
-         
-            
+
+
             // Buscar popups que se activen con este producto
-            const cartPopups = popups.filter(popup => 
+            const cartPopups = popups.filter(popup =>
                 popup.actions === 1 && popup.item_id === itemId
             );
-            
+
             if (cartPopups.length > 0) {
                 showPopup(cartPopups[0]);
             }
         };
 
         window.addEventListener('productAddedToCart', handleCartAction);
-        
+
         return () => {
             window.removeEventListener('productAddedToCart', handleCartAction);
         };
@@ -117,7 +117,7 @@ const PopupManager = () => {
     }
 
     return (
-        <div 
+        <div
             className="fixed inset-0 bg-neutral-dark/70 backdrop-blur-sm flex items-center justify-center z-[99999] p-4 animate-fade-in"
             onClick={handleBackdropClick}
         >
@@ -129,7 +129,7 @@ const PopupManager = () => {
                         className="w-8 h-8 bg-neutral/20 hover:bg-neutral/40 rounded-full flex items-center justify-center transition-colors duration-200"
                     >
                         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 4L4 12M4 4L12 12" stroke="#222222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            <path d="M12 4L4 12M4 4L12 12" stroke="#222222" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
                     </button>
                 </div>
@@ -143,7 +143,7 @@ const PopupManager = () => {
                                 src={`/api/ads/media/${currentPopup.image}`}
                                 alt={currentPopup.name}
                                 className="w-full h-auto object-cover rounded-2xl shadow-lg"
-                              
+
                             />
                         </div>
                     )}
@@ -157,7 +157,7 @@ const PopupManager = () => {
 
                     {/* Descripción */}
                     {currentPopup.description && (
-                        <p className="text-neutral-light mb-4 text-center font-paragraph leading-relaxed">
+                        <p className="text-neutral-light mb-4 text-center font-paragraph leading-relaxed whitespace-nowrap">
                             {currentPopup.description}
                         </p>
                     )}

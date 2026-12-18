@@ -2626,7 +2626,7 @@
     ]
   },
   "resources/js/Home.jsx": {
-    "file": "assets/Home-ChcH0D1C.js",
+    "file": "assets/Home-CLBmhgLe.js",
     "name": "Home",
     "src": "resources/js/Home.jsx",
     "isEntry": true,
@@ -3400,7 +3400,7 @@
     "src": "resources/js/components/Blog/images/header.png"
   },
   "resources/js/components/PopupManager/PopupManager.jsx": {
-    "file": "assets/PopupManager-DttI6tGW.js",
+    "file": "assets/PopupManager-DbZ4OB0i.js",
     "name": "PopupManager",
     "src": "resources/js/components/PopupManager/PopupManager.jsx",
     "isDynamicEntry": true,
