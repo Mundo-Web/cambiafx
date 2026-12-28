@@ -54,6 +54,11 @@ class CoverController extends Controller
                 $userJpa->save();
             }
 
+            $request->validate([
+                'thumbnail' => 'required|file|image|mimes:jpeg,jpg,png,webp,gif|max:5120',
+                'full' => 'required|file|image|mimes:jpeg,jpg,png,webp,gif|max:5120',
+            ]);
+
             $thumbnail = $request->file('thumbnail');
             $full = $request->file('full');
 

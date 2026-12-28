@@ -87,7 +87,9 @@ class CulqiController extends Controller
     $sale = Sale::where('code', $order_number)->first();
 
     $response = Response::simpleTryCatch(function () use ($request, $sale) {
-
+      if (!$sale) {
+        throw new Exception('La orden no existe.');
+      }
 
       $this->createCharge($request->token, $sale);
       $sale->status_id = '312f9a91-d3f2-4672-a6bf-678967616cac';
@@ -96,7 +98,9 @@ class CulqiController extends Controller
       SendSaleWhatsApp::dispatchAfterResponse($sale);
       SendSaleEmail::dispatchAfterResponse($sale);
     }, function () use ($sale) {
-      $sale->update(['status_id' => 'd3a77651-15df-4fdc-a3db-91d6a8f4247c']);
+      if ($sale) {
+        $sale->update(['status_id' => 'd3a77651-15df-4fdc-a3db-91d6a8f4247c']);
+      }
     });
     return response($response->toArray(), $response->status);
   }
@@ -107,6 +111,10 @@ class CulqiController extends Controller
     if (isset($sale->delivery)) $amount += $sale->delivery;
 
     if (isset($sale->coupon_discount)) $amount -= $sale->coupon_discount;
+    $amount = max(0, $amount);
+    if ($amount <= 0) {
+      throw new Exception('El monto del cobro es inválido.');
+    }
 
     $config = [
       "amount" => Math::ceil(($amount * 100)),
@@ -114,7 +122,7 @@ class CulqiController extends Controller
       "currency_code" => "PEN",
       "order_number" => '#' . env('APP_CORRELATIVE') . '-' . $sale->code,
       "description" => "Compra en " . env('APP_NAME'),
-      "email" => $token['email'] ?? $sale->email,
+      "email" => $sale->email,
       "installments" => 0,
       "antifraud_details" => [
         "address" => $sale->address,
@@ -222,7 +230,12 @@ class CulqiController extends Controller
 
     if (!$culqiSubscription) throw new Exception('Esta subscripcion no esta registrada en ' . env('APP_NAME'));
 
-    $cChrRes = new Fetch($this->url . '/charges/' . $data['chargeId'], [
+    $chargeId = (string) ($data['chargeId'] ?? '');
+    if (!preg_match('/^chr_[a-zA-Z0-9]+$/', $chargeId)) {
+      throw new Exception('Identificador de cargo inválido.');
+    }
+
+    $cChrRes = new Fetch($this->url . '/charges/' . $chargeId, [
       'headers' => [
         'Authorization' => 'Bearer ' . \env('CULQI_PRIVATE_KEY')
       ]
@@ -277,7 +290,12 @@ class CulqiController extends Controller
 
   public function processOrder(Request $request, array $data)
   {
-    $res = new Fetch($this->url . '/orders/' . $data['id'], [
+    $orderId = (string) ($data['id'] ?? '');
+    if (!preg_match('/^ord_[a-zA-Z0-9]+$/', $orderId)) {
+      throw new Exception('Identificador de orden inválido.');
+    }
+
+    $res = new Fetch($this->url . '/orders/' . $orderId, [
       'headers' => [
         'Authorization' => 'Bearer ' . \env('CULQI_PRIVATE_KEY')
       ]

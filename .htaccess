@@ -9,7 +9,7 @@ RewriteCond %{HTTP_HOST} ^mail\.cambiafx\.pe$ [NC]
 RewriteCond %{REQUEST_URI} ^/(login|register|admin|api|storage|sanctum) [NC]
 RewriteRule ^ - [F,L]
 
-RewriteCond %{REQUEST_URI} !^public
+RewriteCond %{REQUEST_URI} !^/public/
 RewriteRule ^(.*)$ public/$1 [L]
 
 # Desactivar almacenamiento en caché de LiteSpeed a nivel de servidor web para páginas dinámicas

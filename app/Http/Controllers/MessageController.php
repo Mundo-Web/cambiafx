@@ -19,11 +19,9 @@ class MessageController extends BasicController
 
     public function beforeSave(Request $request): array
     {
-        Log::info('MessageController::beforeSave - Iniciando validación', [
-            'request_data' => $request->all(),
-            'ip' => $request->ip(),
-            'user_agent' => $request->userAgent()
-        ]);
+        if ($request->filled('website')) {
+            throw new \Exception('Solicitud inválida.');
+        }
 
         $messages = [
             'name.required' => 'El nombre es obligatorio.',
@@ -37,19 +35,20 @@ class MessageController extends BasicController
             'description.string' => 'El mensaje debe ser una cadena de texto.'
         ];
 
-        // Validación de los datos
+        // Validación estricta de los datos con límites de longitud
         $validatedData = $request->validate([
-            'name' => 'required|string',
+            'name' => 'required|string|max:150',
             'email' => 'nullable|email|max:320',
-            'phone' => 'nullable|string',
-            'contact_type' => 'nullable|string',
-            'ruc' => 'nullable|string',
-            'subject' => 'required|string',
-            'description' => 'required|string',
+            'phone' => 'nullable|string|max:30',
+            'contact_type' => 'nullable|string|max:50',
+            'ruc' => 'nullable|string|max:20',
+            'subject' => 'required|string|max:200',
+            'description' => 'required|string|max:5000',
         ], $messages);
 
-        Log::info('MessageController::beforeSave - Datos validados', [
-            'validated_data' => $validatedData
+        Log::info('MessageController::beforeSave - Validación OK', [
+            'contact_type' => $validatedData['contact_type'] ?? 'unknown',
+            'ip' => $request->ip(),
         ]);
 
         return $validatedData;

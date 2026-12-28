@@ -15,12 +15,6 @@ class BannerController extends BasicController
 
     public function beforeSave(Request $request)
     {
-        // Debug: Log datos recibidos
-        Log::info('Banner save request data:', ['data' => $request->all()]);
-        Log::info('Request headers:', ['headers' => $request->headers->all()]);
-        Log::info('User authenticated:', ['authenticated' => auth()->check()]);
-        Log::info('User can admin:', ['can_admin' => auth()->check() ? auth()->user()->can('Admin') : false]);
-        
         $data = $request->all();
         
         // Asegurar que el order sea numérico

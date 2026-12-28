@@ -41,13 +41,20 @@ class dxDataGrid
             }
         } else {
             $selector = $dxFilter[0];
+            if (!is_string($selector)) {
+                return;
+            }
             if (!str_contains($selector, '.') && $prefix4undotted && !Text::startsWith($selector, '!') && !in_array($selector, $ignorePrefix)) {
                 $selector = "{$prefix4undotted}.{$selector}";
             } else {
                 $selector = str_replace('!', '', $selector);
             }
             if ($flat) $selector = \str_replace('.', '__', $dxFilter[0]);
-            switch ($dxFilter[1]) {
+            if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_.]*$/', $selector)) {
+                return;
+            }
+            $operator = $dxFilter[1] ?? '=';
+            switch ($operator) {
                 case 'contains':
                     $builder->where($selector, 'like', "%{$dxFilter[2]}%");
                     break;
@@ -97,8 +104,14 @@ class dxDataGrid
                 case 'isnotnull':
                     $builder->whereNotNull($selector);
                     break;
+                case '<':
+                case '<=':
+                case '>':
+                case '>=':
+                    $builder->where($selector, $operator, $dxFilter[2]);
+                    break;
                 default:
-                    $builder->where($selector, $dxFilter[1], $dxFilter[2]);
+                    // Ignore unknown/unsafe operators
                     break;
             }
         }

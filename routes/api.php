@@ -220,29 +220,29 @@ Route::post('/campaign-subscriptions', [CampaignSubscriptionController::class, '
 Route::get('/cover/{uuid}', [CoverController::class, 'full']);
 Route::get('/cover/thumbnail/{uuid}', [CoverController::class, 'thumbnail']);
 
-Route::post('/user-formulas', [UserFormulasController::class, 'save']);
+Route::post('/user-formulas', [UserFormulasController::class, 'save'])->middleware('throttle:10,1');
 
-Route::post('/coupons', [CouponController::class, 'save']);
-Route::post('/coupons/is-first', [CouponController::class, 'isFirst']);
+Route::post('/coupons', [CouponController::class, 'save'])->middleware('throttle:10,1');
+Route::post('/coupons/is-first', [CouponController::class, 'isFirst'])->middleware('throttle:10,1');
 
-Route::get('/tc', [App\Http\Controllers\ExchangeRateController::class, 'getExchangeRates']);
-Route::get('/tc/cupon/{code}', [App\Http\Controllers\ExchangeRateController::class, 'validateCoupon']);
+Route::get('/tc', [App\Http\Controllers\ExchangeRateController::class, 'getExchangeRates'])->middleware('throttle:30,1');
+Route::get('/tc/cupon/{code}', [App\Http\Controllers\ExchangeRateController::class, 'validateCoupon'])->middleware('throttle:30,1');
 
 // Proxy para CambiaFX API externa (evita problemas de CORS)
-Route::get('/cambiafx/tc', [App\Http\Controllers\CambiaFXProxyController::class, 'getExchangeRates']);
-Route::get('/cambiafx/cupon/{code}', [App\Http\Controllers\CambiaFXProxyController::class, 'validateCoupon']);
+Route::get('/cambiafx/tc', [App\Http\Controllers\CambiaFXProxyController::class, 'getExchangeRates'])->middleware('throttle:30,1');
+Route::get('/cambiafx/cupon/{code}', [App\Http\Controllers\CambiaFXProxyController::class, 'validateCoupon'])->middleware('throttle:30,1');
 
 Route::post('/items/verify-stock', [ItemController::class, 'verifyStock']);
 
 Route::get('/competition-rates', [App\Http\Controllers\CompetitionRateController::class, 'getRates']);
 
-Route::prefix('/culqi')->group(function () {
+Route::prefix('/culqi')->middleware('throttle:20,1')->group(function () {
     Route::post('/order', [CulqiController::class, 'order']);
     Route::post('/token', [CulqiController::class, 'token']);
     Route::post('/webhook', [CulqiController::class, 'webhook']);
 });
 
-Route::get('/sales/notify/{code}', [SaleController::class, 'notify']);
+Route::get('/sales/notify/{code}', [SaleController::class, 'notify'])->middleware('throttle:5,1');
 
 Route::middleware('auth')->group(function () {
     Route::delete('logout', [AuthController::class, 'destroy'])

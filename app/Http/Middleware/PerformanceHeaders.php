@@ -74,6 +74,21 @@ class PerformanceHeaders
      */
     private function applyCacheHeaders(Response $response): void
     {
+        $request = request();
+        $isPrivateOrAuth = !$request->isMethod('GET')
+            || $request->is('admin*', 'api*', 'login*', 'register*', 'dashboard*', 'my-account*', 'checkout*')
+            || \Illuminate\Support\Facades\Auth::check();
+
+        if ($isPrivateOrAuth) {
+            $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            $response->headers->set('Cloudflare-CDN-Cache-Control', 'no-store');
+            $response->headers->set('CDN-Cache-Control', 'no-store');
+            $response->headers->set('X-LiteSpeed-Cache-Control', 'no-cache');
+            $response->headers->set('Pragma', 'no-cache');
+            $response->headers->set('Expires', '0');
+            return;
+        }
+
         // Si la petición proviene de un bot de auditoría SEO o crawler (Googlebot, etc.)
         if (\App\Helpers\BotDetector::isBot()) {
             $response->headers->set('Cache-Control', 'public, max-age=120, stale-while-revalidate=300');
@@ -82,27 +97,12 @@ class PerformanceHeaders
             return;
         }
 
-        $request = request();
-        $isPublicGet = $request->isMethod('GET') && !$request->is('admin*', 'api*', 'login*', 'register*', 'dashboard*', 'my-account*');
-
-        if ($isPublicGet) {
-            // Páginas públicas para usuarios humanos y herramientas de auditoría (Home, Blog, etc.):
-            // s-maxage=120 permite a Cloudflare Edge responder en < 30ms (TTFB óptimo).
-            // max-age=0 + must-revalidate indica al navegador revalidar con el Edge para recibir actualizaciones rápidas.
-            $response->headers->set('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=60, must-revalidate');
-            $response->headers->set('Cloudflare-CDN-Cache-Control', 'max-age=120, stale-while-revalidate=60');
-            $response->headers->set('CDN-Cache-Control', 'max-age=120');
-            $response->headers->remove('Pragma');
-            $response->headers->remove('Expires');
-        } else {
-            // Rutas privadas, transaccionales, formularios y panel de administración:
-            $response->headers->set('Cache-Control', 'no-cache, must-revalidate, max-age=0');
-            $response->headers->set('Cloudflare-CDN-Cache-Control', 'no-store');
-            $response->headers->set('CDN-Cache-Control', 'no-store');
-            $response->headers->set('X-LiteSpeed-Cache-Control', 'no-cache');
-            $response->headers->set('Pragma', 'no-cache');
-            $response->headers->set('Expires', '0');
-        }
+        // Páginas públicas para usuarios humanos:
+        $response->headers->set('Cache-Control', 'public, max-age=0, s-maxage=120, stale-while-revalidate=60, must-revalidate');
+        $response->headers->set('Cloudflare-CDN-Cache-Control', 'max-age=120, stale-while-revalidate=60');
+        $response->headers->set('CDN-Cache-Control', 'max-age=120');
+        $response->headers->remove('Pragma');
+        $response->headers->remove('Expires');
     }
 
     /**
@@ -110,8 +110,12 @@ class PerformanceHeaders
      */
     private function applyCompressionHints(Response $response): void
     {
-        // Indicar que el servidor acepta compresión
-        $response->headers->set('Vary', 'Accept-Encoding');
+        $existing = $response->headers->get('Vary', '');
+        $parts = array_filter(array_map('trim', explode(',', $existing)));
+        if (!in_array('Accept-Encoding', $parts, true)) {
+            $parts[] = 'Accept-Encoding';
+        }
+        $response->headers->set('Vary', implode(', ', $parts));
     }
 
     /**

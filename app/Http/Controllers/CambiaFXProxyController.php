@@ -28,7 +28,11 @@ class CambiaFXProxyController extends Controller
     public function validateCoupon($code)
     {
         $response = Response::simpleTryCatch(function () use ($code) {
-            $apiResponse = Http::timeout(10)->get($this->baseURL . '/cupon/' . $code);
+            if (!is_string($code) || !preg_match('/^[A-Za-z0-9_-]{1,50}$/', $code)) {
+                throw new \Exception('Formato de cupón inválido');
+            }
+
+            $apiResponse = Http::timeout(10)->get($this->baseURL . '/cupon/' . rawurlencode($code));
             
             if ($apiResponse->successful()) {
                 return $apiResponse->json();

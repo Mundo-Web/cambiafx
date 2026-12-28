@@ -19,7 +19,12 @@ class ProfileController extends BasicController
         $response = new Response();
         try {
 
-            $body = $request->all();
+            $body = $request->only([
+                'name', 'lastname', 'fullname', 'birth_day', 'birth_month',
+                'notify_me', 'dni', 'phone', 'country', 'department',
+                'province', 'district', 'zip_code', 'address',
+                'address_number', 'address_reference',
+            ]);
 
             $jpa = User::find(Auth::user()->id);
             $jpa->update($body);

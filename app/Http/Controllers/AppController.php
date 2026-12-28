@@ -44,7 +44,7 @@ class AppController extends Controller
             'link' => 'required|url|max:500',
             'order' => 'nullable|integer|min:1',
             'status' => 'nullable|boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         $data = [
@@ -57,7 +57,8 @@ class AppController extends Controller
         // Manejar la imagen
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $filename = time() . '_' . Str::random(10) . '.' . $image->getClientOriginalExtension();
+            $ext = strtolower($image->guessExtension() ?: $image->getClientOriginalExtension());
+            $filename = time() . '_' . Str::random(10) . '.' . $ext;
             $image->storeAs('public/apps', $filename);
             $data['image'] = $filename;
         }
@@ -77,7 +78,7 @@ class AppController extends Controller
             'link' => 'required|url|max:500',
             'order' => 'nullable|integer|min:1',
             'status' => 'nullable|boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
         $data = [
@@ -95,7 +96,8 @@ class AppController extends Controller
             }
 
             $image = $request->file('image');
-            $filename = time() . '_' . Str::random(10) . '.' . $image->getClientOriginalExtension();
+            $ext = strtolower($image->guessExtension() ?: $image->getClientOriginalExtension());
+            $filename = time() . '_' . Str::random(10) . '.' . $ext;
             $image->storeAs('public/apps', $filename);
             $data['image'] = $filename;
         }

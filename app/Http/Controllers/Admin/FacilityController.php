@@ -24,11 +24,18 @@ class FacilityController extends BasicController
         // Procesar galería de imágenes
         $gallery = [];
 
-        // Agregar imágenes nuevas
+        // Agregar imágenes nuevas (validación estricta)
         if ($request->hasFile('gallery')) {
+            $allowedExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+            $allowedMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
             foreach ($request->file('gallery') as $file) {
+                if (!$file->isValid()) continue;
+                $ext = strtolower($file->getClientOriginalExtension());
+                $mime = strtolower((string) $file->getMimeType());
+                if (!in_array($ext, $allowedExts, true) || !in_array($mime, $allowedMimes, true) || $file->getSize() > 5 * 1024 * 1024) {
+                    throw new \Exception('Formato de imagen no permitido en galería. Solo JPG, PNG, WEBP, GIF o AVIF (máx. 5MB).');
+                }
                 $uuid = Crypto::randomUUID();
-                $ext = $file->getClientOriginalExtension();
                 $path = "images/facility/{$uuid}.{$ext}";
                 Storage::put($path, file_get_contents($file));
                 $gallery[] = "{$uuid}.{$ext}";

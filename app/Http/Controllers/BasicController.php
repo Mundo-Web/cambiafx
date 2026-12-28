@@ -97,10 +97,25 @@ class BasicController extends Controller
     return \response($response->toArray(), $response->status);
   }
 
+  protected function isSafeIdentifier(string $value): bool
+  {
+    return (bool) preg_match('/^[a-zA-Z_][a-zA-Z0-9_.]*$/', $value);
+  }
+
+  protected function sanitizeMediaFilename(string $uuid): string
+  {
+    $safe = basename($uuid);
+    if ($safe !== $uuid || str_contains($safe, '..') || !preg_match('/^[a-zA-Z0-9._-]+$/', $safe)) {
+      throw new Exception('Nombre de archivo inválido');
+    }
+    return $safe;
+  }
+
   public function media(Request $request, string $uuid)
   {
 
     try {
+      $uuid = $this->sanitizeMediaFilename($uuid);
       $snake_case = Text::camelToSnakeCase(str_replace('App\\Models\\', '', $this->model));
       if ($snake_case === 'item_image' || $snake_case === 'item_color') {
         $snake_case = 'item';
@@ -131,6 +146,7 @@ class BasicController extends Controller
   {
 
     try {
+      $uuid = $this->sanitizeMediaFilename($uuid);
       $snake_case = Text::camelToSnakeCase(str_replace('App\\Models\\', '', $this->model));
       if ($snake_case === 'item_image' || $snake_case === 'item_color') {
         $snake_case = 'item';
@@ -161,6 +177,7 @@ class BasicController extends Controller
   {
 
     try {
+      $uuid = $this->sanitizeMediaFilename($uuid);
       $snake_case = Text::camelToSnakeCase(str_replace('App\\Models\\', '', $this->model));
       if ($snake_case === 'item_image' || $snake_case === 'item_color') {
         $snake_case = 'item';
@@ -273,28 +290,28 @@ class BasicController extends Controller
       // Use a single database connection for all queries in this method
       DB::connection()->beginTransaction();
 
+      $withRelations = $request->has('with')
+        ? array_values(array_filter(array_map('trim', explode(',', (string) $request->with)), fn($r) => $this->isSafeIdentifier($r)))
+        : [];
+
       // [MODIFICADO] Aplicar with dinámicamente + filtro de idioma
       $instance = $this->setPaginationInstance($this->model)
         ->when($langId && Schema::hasColumn((new $this->model)->getTable(), 'lang_id'), function ($query) use ($langId) {
           $query->where('lang_id', $langId); // Filtra solo si el modelo tiene lang_id
         })
-        ->with($request->has('with') ? explode(',', $request->with) : []);
+        ->with($withRelations);
 
-      /* $withRelations = $request->has('with') ? explode(',', $request->with) : [];
-
-      // Aplicar with dinámicamente
-      $instance = $this->setPaginationInstance($this->model)->with($withRelations);*/
-
-
+      $selector = null;
       if ($request->group != null) {
         [$grouping] = $request->group;
-        $selector = $grouping['selector'];
+        $selector = (string) ($grouping['selector'] ?? '');
+        if (!$this->isSafeIdentifier($selector)) {
+          throw new Exception('Campo de agrupación inválido');
+        }
         if ($this->prefix4filter && !str_contains($selector, '.')) {
           $selector = $this->prefix4filter . '.' . $selector;
         }
-        $instance = $instance->select([
-          DB::raw("{$selector} AS 'key'")
-        ])
+        $instance = $instance->select(["{$selector} AS key"])
           ->groupBy($selector);
       }
 
@@ -316,10 +333,13 @@ class BasicController extends Controller
       if ($request->group == null) {
         if ($request->sort != null) {
           foreach ($request->sort as $sorting) {
-            $selector = $sorting['selector'];
+            $sortSelector = (string) ($sorting['selector'] ?? '');
+            if (!$this->isSafeIdentifier($sortSelector)) {
+              throw new Exception('Campo de ordenamiento inválido');
+            }
             $instance->orderBy(
-              $selector,
-              $sorting['desc'] ? 'DESC' : 'ASC'
+              $sortSelector,
+              !empty($sorting['desc']) ? 'DESC' : 'ASC'
             );
           }
         } else { //MEJORAR IMPLMENTAR ASC O DESC DESDE EL REST, PARA MEJORARLO LA INTERACTIVIDAD CON OTRAS TABLAS
@@ -331,9 +351,9 @@ class BasicController extends Controller
       if ($request->requireTotalCount) {
         $instance4count = clone $instance;
         $instance4count->getQuery()->groups = null;
-        if ($request->group != null) {
+        if ($request->group != null && $selector) {
           // When grouping, count distinct groups
-          $totalCount = $instance4count->distinct()->count(DB::raw($selector));
+          $totalCount = $instance4count->distinct()->count($selector);
         } else {
           // When not grouping, use the original count logic
           if ($this->prefix4filter) {
@@ -362,8 +382,9 @@ class BasicController extends Controller
         DB::connection()->commit();
       }
     } catch (\Throwable $th) {
+      Log::error('PAGINATE_ERROR', ['model' => $this->model, 'error' => $th->getMessage()]);
       $response->status = 400;
-      $response->message = $th->getMessage() . ' Ln.' . $th->getLine();
+      $response->message = 'No se pudo procesar la consulta.';
 
       // Rollback on error
       if (DB::connection()->transactionLevel() > 0) {
@@ -490,6 +511,10 @@ class BasicController extends Controller
 
       self::clearPublicCache();
     } catch (\Throwable $th) {
+      if (DB::connection()->transactionLevel() > 0) {
+        DB::connection()->rollBack();
+      }
+      Log::error('SAVE_ERROR', ['model' => $this->model, 'error' => $th->getMessage()]);
       $response->status = 400;
       $response->message = $th->getMessage();
     } finally {
@@ -545,85 +570,41 @@ class BasicController extends Controller
   {
     $response = new Response();
     try {
-      // 🔧 DEBUG: Log de datos recibidos
-      Log::info('🔧 BOOLEAN METHOD - Datos recibidos:', [
-        'id' => $request->id,
-        'field' => $request->field,
-        'value' => $request->value,
-        'value_type' => gettype($request->value),
-        'model' => $this->model,
-        'all_request_data' => $request->all()
-      ]);
+      $allowedFields = property_exists($this, 'allowedBooleanFields')
+        ? $this->allowedBooleanFields
+        : ['status', 'visible', 'featured', 'active', 'is_video', 'default', 'is_default', 'is_new', 'is_popular', 'recommended'];
 
-      // 🔧 DEBUG: Verificar estructura de la tabla
-      if ($request->field === 'visible') {
-        $tableName = (new $this->model)->getTable();
-        $columns = DB::select("DESCRIBE {$tableName}");
-        $visibleColumn = collect($columns)->firstWhere('Field', 'visible');
-
-        Log::info('🗃️ TABLE STRUCTURE - visible column:', [
-          'table_name' => $tableName,
-          'visible_column_info' => $visibleColumn,
-          'mysql_version' => DB::select('SELECT VERSION() as version')[0]->version ?? 'unknown'
-        ]);
+      $field = (string) $request->field;
+      if (!in_array($field, $allowedFields, true)) {
+        throw new Exception('Campo no permitido para actualización booleana.');
       }
 
-      // Start a transaction to ensure all database operations use the same connection
+      $boolVal = filter_var($request->value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+      if ($boolVal === null) {
+        throw new Exception('Valor booleano inválido.');
+      }
+
       DB::connection()->beginTransaction();
 
-      // 🔧 DEBUG: Verificar registro antes de actualizar
-      $recordBefore = $this->model::where('id', $request->id)->first();
-      Log::info('📝 BEFORE UPDATE:', [
-        'record_exists' => $recordBefore ? true : false,
-        'current_visible_value' => $recordBefore?->{$request->field} ?? 'NOT_FOUND',
-        'current_visible_type' => $recordBefore ? gettype($recordBefore->{$request->field}) : 'NO_RECORD'
-      ]);
-
-      $data = [];
-      $data[$request->field] = $request->value;
-
-      // 🔧 DEBUG: Log de datos que se van a actualizar
-      Log::info('💾 UPDATE DATA:', [
-        'data_to_update' => $data,
-        'field_value_type' => gettype($data[$request->field])
-      ]);
-
-      $updateResult = $this->model::where('id', $request->id)
-        ->update($data);
-
-      // 🔧 DEBUG: Resultado de la actualización
-      Log::info('✅ UPDATE RESULT:', [
-        'affected_rows' => $updateResult,
-        'update_successful' => $updateResult > 0
-      ]);
-
-      // 🔧 DEBUG: Verificar registro después de actualizar
-      $recordAfter = $this->model::where('id', $request->id)->first();
-      Log::info('📝 AFTER UPDATE:', [
-        'new_visible_value' => $recordAfter?->{$request->field} ?? 'NOT_FOUND',
-        'new_visible_type' => $recordAfter ? gettype($recordAfter->{$request->field}) : 'NO_RECORD',
-        'value_changed' => $recordBefore && $recordAfter ?
-          ($recordBefore->{$request->field} !== $recordAfter->{$request->field}) : 'UNKNOWN'
-      ]);
+      $this->model::where('id', $request->id)
+        ->update([$field => $boolVal ? 1 : 0]);
 
       $response->status = 200;
       $response->message = 'Operacion correcta';
 
-      // Commit the transaction on success
       DB::connection()->commit();
 
       self::clearPublicCache();
     } catch (\Throwable $th) {
-      // 🔧 DEBUG: Log de errores
-      Log::error('❌ BOOLEAN METHOD ERROR:', [
-        'error_message' => $th->getMessage(),
-        'error_trace' => $th->getTraceAsString()
+      Log::error('BOOLEAN_METHOD_ERROR', [
+        'model' => $this->model,
+        'field' => $request->field,
+        'error' => $th->getMessage()
       ]);
 
       $response->status = 400;
       $response->message = $th->getMessage();
 
-      // Rollback on error
       if (DB::connection()->transactionLevel() > 0) {
         DB::connection()->rollBack();
       }

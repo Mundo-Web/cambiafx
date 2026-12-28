@@ -81,7 +81,7 @@ class User extends Authenticatable
 
     public function getRole()
     {
-        return $this->getRoleNames()[0];
+        return $this->getRoleNames()->first();
     }
 
     public function sales() {

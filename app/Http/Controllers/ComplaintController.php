@@ -55,9 +55,11 @@ class ComplaintController extends BasicController
             'servicio' => 'required|string|max:100',
             'tipoReclamo' => 'required|in:queja,reclamo',
             'fechaIncidente' => 'required|date',
-            'detalleReclamo' => 'required|string|min:10',
-            'pedido' => 'required|string|min:10',
+            'detalleReclamo' => 'required|string|min:10|max:5000',
+            'pedido' => 'required|string|min:10|max:5000',
             'aceptaTerminos' => 'required|accepted',
+            'archivos' => 'nullable|array|max:5',
+            'archivos.*' => 'file|mimes:pdf,jpg,jpeg,png,webp|max:5120',
         ]);
 
         try {
@@ -88,20 +90,25 @@ class ComplaintController extends BasicController
             $snake_case = Text::camelToSnakeCase(str_replace('App\\Models\\', '', $this->model));
             // Manejo de archivos adjuntos (nueva forma consistente)
             if ($request->hasFile('archivos')) {
+                $allowedExts = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
+                $allowedMimes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
                 foreach ($request->file('archivos') as $file) {
                     if ($file->isValid()) {
-                        $full = $request->file($file);
+                        $ext = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
+                        $mime = strtolower((string) $file->getMimeType());
+                        if (!in_array($ext, $allowedExts, true) || !in_array($mime, $allowedMimes, true) || $file->getSize() > 5 * 1024 * 1024) {
+                            continue;
+                        }
                         $uuid = Crypto::randomUUID();
-                        $ext = $full->getClientOriginalExtension();
                         $path = "files/{$snake_case}/{$uuid}.{$ext}";
-                        Storage::put($path, file_get_contents($full));
+                        Storage::put($path, file_get_contents($file->getRealPath()));
                         $ruta_archivo = "{$uuid}.{$ext}";
 
                         ComplaintAttachment::create([
                             'complaint_id' => $complaint->id,
-                            'nombre_archivo' => $file->getClientOriginalName(),
+                            'nombre_archivo' => basename($file->getClientOriginalName()),
                             'ruta_archivo' => $ruta_archivo,
-                            'mime_type' => $file->getMimeType(),
+                            'mime_type' => $mime,
                             'tamanio' => $file->getSize(),
                         ]);
                     }
@@ -117,9 +124,10 @@ class ComplaintController extends BasicController
                 'message' => 'Reclamo registrado exitosamente'
             ]);
         } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('COMPLAINT_STORE_ERROR', ['error' => $e->getMessage()]);
             return response()->json([
                 'success' => false,
-                'message' => 'Error al procesar el reclamo: ' . $e->getMessage()
+                'message' => 'Error al procesar el reclamo. Intenta nuevamente.'
             ], 500);
         }
     }

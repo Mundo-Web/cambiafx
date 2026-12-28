@@ -26,8 +26,8 @@ class MailingController extends BasicController
             $mail = EmailConfig::config();
             $mail->Subject = '¡Gracias por escribirnos!';
             $mail->isHTML(true);
-            $mail->Body = Text::replaceData($content, JSON::flatten($data), [
-                'contact.name' => fn($x) => explode(' ', $x)[0]
+            $mail->Body = \App\Helpers\Text::replaceData($content, JSON::flatten($data), [
+                'contact.name' => fn($x) => htmlspecialchars(explode(' ', (string) $x)[0], ENT_QUOTES, 'UTF-8')
             ]);
             $mail->addAddress($messageJpa->email, $messageJpa->name);
             $mail->send();

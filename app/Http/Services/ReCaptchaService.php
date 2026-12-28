@@ -8,16 +8,24 @@ class ReCaptchaService extends BasicService
 {
   static function verify($token)
   {
-    $secret = env('RECAPTCHA_SECRET_KEY');
+    if (!is_string($token) || trim($token) === '') {
+      return false;
+    }
+
+    $secret = config('services.recaptcha.secret', env('RECAPTCHA_SECRET_KEY'));
+    if (!$secret) {
+      return false;
+    }
+
     $url = 'https://www.google.com/recaptcha/api/siteverify';
 
     try {
-      $response = Http::asForm()->post($url, [
+      $response = Http::timeout(5)->asForm()->post($url, [
         'secret' => $secret,
         'response' => $token
       ]);
       $data = $response->json();
-      return $data['success'];
+      return ($data['success'] ?? false) === true;
     } catch (\Throwable $th) {
       return false;
     }

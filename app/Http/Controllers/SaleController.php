@@ -144,7 +144,7 @@ class SaleController extends Controller
     {
         $response = Response::simpleTryCatch(function () use ($request) {
             $sale = Sale::where('code', $request->code)->first();
-            if (!$request->code) throw new Exception('No existe la venta');
+            if (!$sale) throw new Exception('No existe la venta');
             SendSaleWhatsApp::dispatchAfterResponse($sale, true, false);
             SendSaleEmail::dispatchAfterResponse($sale, true, false);
         });

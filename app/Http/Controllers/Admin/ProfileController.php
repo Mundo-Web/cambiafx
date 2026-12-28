@@ -21,6 +21,7 @@ class ProfileController extends BasicController
     public function thumbnail(Request $request, $uuid)
     {
         try {
+            $uuid = $this->sanitizeMediaFilename((string) $uuid);
             $content = Storage::get('profile/thumbnail/' . $uuid . '.img');
             if (!$content) throw new Exception('Perfil no encontrado');
             return response($content, 200, [
@@ -37,6 +38,7 @@ class ProfileController extends BasicController
     public function full(Request $request, $uuid)
     {
         try {
+            $uuid = $this->sanitizeMediaFilename((string) $uuid);
             $content = Storage::get('profile/' . $uuid . '.img');
             if (!$content) throw new Exception('Perfil no encontrado');
             return response($content, 200, [
@@ -60,6 +62,11 @@ class ProfileController extends BasicController
                 $userJpa->relative_id = Crypto::randomUUID();
                 $userJpa->save();
             }
+
+            $request->validate([
+                'thumbnail' => 'required|file|image|mimes:jpeg,jpg,png,webp,gif|max:5120',
+                'full' => 'required|file|image|mimes:jpeg,jpg,png,webp,gif|max:5120',
+            ]);
 
             $thumbnail = $request->file('thumbnail');
             $full = $request->file('full');
@@ -91,7 +98,12 @@ class ProfileController extends BasicController
         $response = new Response();
         try {
 
-            $body = $request->all();
+            $body = $request->only([
+                'name', 'lastname', 'fullname', 'birth_day', 'birth_month',
+                'notify_me', 'dni', 'phone', 'country', 'department',
+                'province', 'district', 'zip_code', 'address',
+                'address_number', 'address_reference',
+            ]);
 
             $jpa = User::find(Auth::user()->id);
             $jpa->update($body);

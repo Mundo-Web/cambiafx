@@ -21,4 +21,8 @@ class PreUser extends Model
         'role',
         'notify_me',
     ];
+
+    protected $casts = [
+        'password' => 'hashed',
+    ];
 }

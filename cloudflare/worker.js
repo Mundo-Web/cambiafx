@@ -60,8 +60,6 @@ export default {
 
     const isBot = !isLighthouseOrPageSpeed && (
       /bot|crawler|spider|scraper|checker|audit|inspection|headless|google|bing|yahoo|baidu|yandex|duckduck|chatgpt|gptbot|claude|anthropic|perplexity|deepseek|oai-searchbot|applebot|bytespider|ahrefs|semrush|screaming/i.test(userAgent)
-      || url.searchParams.get('render') === 'bot'
-      || request.headers.get('X-Is-Bot') === 'true'
     );
 
     if (isBot) {
@@ -82,15 +80,26 @@ export default {
       });
     }
 
+    // No cachear respuestas si el visitante tiene cookies de sesión autenticada
+    const cookieHeader = request.headers.get('Cookie') || '';
+    const hasSessionCookie = /(?:laravel_session|cambiafx_session|XSRF-TOKEN)=/i.test(cookieHeader);
+
+    // Limpiar header X-Is-Bot que pudiera enviar el cliente para evadir caché
+    const cleanHeaders = new Headers(request.headers);
+    cleanHeaders.delete('X-Is-Bot');
+    const cleanRequest = new Request(request, { headers: cleanHeaders });
+
     // ========================================================================
-    // 4. Aceleración Edge en Cloudflare para Humanos (Cachea 2 min para TTFB < 20ms)
+    // 4. Aceleración Edge en Cloudflare para Humanos (solo sin sesión activa)
     // ========================================================================
-    const response = await fetch(request, {
-      cf: {
-        cacheEverything: true,
-        cacheTtl: 120
-      }
-    });
+    const response = hasSessionCookie
+      ? await fetch(cleanRequest)
+      : await fetch(cleanRequest, {
+          cf: {
+            cacheEverything: true,
+            cacheTtl: 120
+          }
+        });
 
     const newHeaders = new Headers(response.headers);
     newHeaders.set('X-Edge-Server', 'Cloudflare-CambiaFX-Accelerated');

@@ -88,7 +88,7 @@ export default defineConfig({
         cssMinify: true,
         reportCompressedSize: false,
         chunkSizeWarningLimit: 1200,
-        sourcemap: 'hidden', // Hidden sourcemaps para diagnóstico interno sin exponer código a usuarios públicos
+        sourcemap: false, // Desactivar sourcemaps en producción para no exponer código fuente
         assetsInlineLimit: 4096, // Inline assets smaller than 4kb
     },
     optimizeDeps: {

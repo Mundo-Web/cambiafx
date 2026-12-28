@@ -47,24 +47,31 @@ class SliderController extends BasicController
             $body = $this->beforeSave($request);
             $snake_case = Text::camelToSnakeCase(str_replace('App\\Models\\', '', $this->model));
 
-            // Manejo de imágenes (código existente)
+            // Manejo de imágenes (validación estricta)
+            $allowedImageExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+            $allowedImageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
             foreach ($this->imageFields as $field) {
                 if (!$request->hasFile($field)) continue;
                 $full = $request->file($field);
+                $ext = strtolower($full->getClientOriginalExtension());
+                $mime = strtolower((string) $full->getMimeType());
+                if (!$full->isValid() || !in_array($ext, $allowedImageExts, true) || !in_array($mime, $allowedImageMimes, true) || $full->getSize() > 5 * 1024 * 1024) {
+                    throw new \Exception('Formato de imagen no válido. Use JPG, PNG, WEBP, GIF o AVIF (máx. 5MB).');
+                }
                 $uuid = Crypto::randomUUID();
-                $ext = $full->getClientOriginalExtension();
                 $path = "images/{$snake_case}/{$uuid}.{$ext}";
                 Storage::put($path, file_get_contents($full));
                 $body[$field] = "{$uuid}.{$ext}";
             }
 
-            // Manejo específico para el video
+            // Manejo específico para el video (validación estricta de MIME y extensión)
             if ($request->hasFile('video')) {
                 $video = $request->file('video');
 
-                // Validaciones del video
+                $validExts = ['mp4', 'webm', 'ogg'];
                 $validMimes = ['video/mp4', 'video/webm', 'video/ogg'];
-                if (!in_array($video->getMimeType(), $validMimes)) {
+                $ext = strtolower($video->getClientOriginalExtension());
+                if (!$video->isValid() || !in_array($ext, $validExts, true) || !in_array(strtolower((string) $video->getMimeType()), $validMimes, true)) {
                     throw new \Exception("Formato de video no válido. Use MP4, WebM u OGG");
                 }
 
@@ -74,7 +81,6 @@ class SliderController extends BasicController
                 }
 
                 $uuid = Crypto::randomUUID();
-                $ext = $video->getClientOriginalExtension();
                 $videoPath = "images/{$snake_case}/{$uuid}.{$ext}";
 
                 // Guardar el video en storage

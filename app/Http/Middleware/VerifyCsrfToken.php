@@ -15,6 +15,5 @@ class VerifyCsrfToken extends Middleware
         '/api/culqi/webhook',
         '/set-current-lang',
         'get-languages',
-        '/api/admin/banners*'
     ];
 }

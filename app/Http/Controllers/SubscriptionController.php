@@ -14,19 +14,28 @@ class SubscriptionController extends BasicController
 
     public function beforeSave(Request $request)
     {
-        $provider = Text::getEmailProvider($request->email);
-        $subscription = $this->model::select('id')->where('description', $request->email)->first();
+        if ($request->filled('website')) {
+            throw new \Exception('Solicitud inválida.');
+        }
+
+        $validated = $request->validate([
+            'email' => 'required|email:rfc|max:320',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $provider = Text::getEmailProvider($email);
+        $subscription = $this->model::select('id')->where('description', $email)->first();
         return [
             'id' => $subscription->id ?? null,
             'name' => $provider,
-            'description' => $request->email
+            'description' => $email
         ];
     }
 
     public function afterSave(Request $request, $jpa, ?bool $isNew)
     {
-
-
-          $jpa->notify(new SubscriptionNotification($jpa));
+        if ($isNew) {
+            $jpa->notify(new SubscriptionNotification($jpa));
+        }
     }
 }
