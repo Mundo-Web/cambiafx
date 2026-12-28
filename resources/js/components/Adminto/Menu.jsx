@@ -480,12 +480,12 @@ const Menu = ({
                                     )}
                                 </MenuItem>
                                 <li className="menu-title">Configuraciones</li>
-                                {/*   <MenuItem
+                                <MenuItem
                                     href="/admin/users"
                                     icon="mdi mdi-account-multiple"
                                 >
                                     {t("admin.sidebar.users", "Usuarios")}
-                                </MenuItem> */}
+                                </MenuItem>
                                 <MenuItem
                                     href="/admin/generals"
                                     icon="mdi mdi-credit-card-settings"

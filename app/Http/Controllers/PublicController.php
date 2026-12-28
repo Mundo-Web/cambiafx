@@ -411,23 +411,43 @@ class PublicController extends Controller
                 $snake_case = 'item';
             }
 
+            $allowedImageExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'avif'];
+            $allowedImageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
+            $maxImageBytes = 5 * 1024 * 1024; // 5MB
             foreach ($this->imageFields as $field) {
 
                 if (!$request->hasFile($field)) continue;
                 $full = $request->file($field);
+                if (!$full->isValid()) {
+                    throw new Exception('El archivo de imagen no es válido.');
+                }
+                $ext = strtolower($full->getClientOriginalExtension());
+                $mime = strtolower((string) $full->getMimeType());
+                if (!in_array($ext, $allowedImageExts, true) || !in_array($mime, $allowedImageMimes, true) || $full->getSize() > $maxImageBytes) {
+                    throw new Exception('Formato de imagen no permitido. Solo JPG, PNG, WEBP, GIF o AVIF (máx. 5MB).');
+                }
                 $uuid = Crypto::randomUUID();
-                $ext = $full->getClientOriginalExtension();
                 $path = "images/{$snake_case}/{$uuid}.{$ext}";
                 Storage::put($path, file_get_contents($full));
                 $body[$field] = "{$uuid}.{$ext}";
             }
 
-            // Procesar videos (nuevo)
+            // Procesar videos (validación estricta)
+            $allowedVideoExts = ['mp4', 'webm', 'ogg', 'mov'];
+            $allowedVideoMimes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+            $maxVideoBytes = 50 * 1024 * 1024; // 50MB
             foreach ($this->videoFields as $field) {
                 if (!$request->hasFile($field)) continue;
                 $full = $request->file($field);
+                if (!$full->isValid()) {
+                    throw new Exception('El archivo de video no es válido.');
+                }
+                $ext = strtolower($full->getClientOriginalExtension());
+                $mime = strtolower((string) $full->getMimeType());
+                if (!in_array($ext, $allowedVideoExts, true) || !in_array($mime, $allowedVideoMimes, true) || $full->getSize() > $maxVideoBytes) {
+                    throw new Exception('Formato de video no permitido. Solo MP4, WEBM, OGG o MOV (máx. 50MB).');
+                }
                 $uuid = Crypto::randomUUID();
-                $ext = $full->getClientOriginalExtension();
                 $path = "videos/{$snake_case}/{$uuid}.{$ext}";
                 Storage::put($path, file_get_contents($full));
                 $body[$field] = "{$uuid}.{$ext}";

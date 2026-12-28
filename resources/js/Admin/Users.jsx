@@ -97,14 +97,25 @@ const Users = ({ }) => {
   const onPasswordModalSubmit = async (e) => {
     e.preventDefault()
 
+    const newPassword = passwordRef.current.value || ''
+    if (newPassword.length < 12) {
+      Swal.fire({
+        title: 'Contraseña débil',
+        text: 'La contraseña debe tener al menos 12 caracteres.',
+        icon: 'warning'
+      })
+      return
+    }
+
     const request = {
       id: passwordIdRef.current.value,
-      password: passwordRef.current.value,
+      password: newPassword,
     }
 
     const result = await usersRest.save(request)
     if (!result) return
 
+    $(gridRef.current).dxDataGrid('instance').refresh()
     $(passwordModalRef.current).modal('hide')
   }
 
@@ -144,8 +155,33 @@ const Users = ({ }) => {
           caption: 'Correo electronico',
         },
         {
+          dataField: 'roles',
+          caption: 'Rol',
+          allowSorting: false,
+          allowFiltering: false,
+          cellTemplate: (container, { data }) => {
+            $(container).empty()
+            const roles = Array.isArray(data.roles) ? data.roles : []
+            if (roles.length === 0) {
+              container.html(renderToString(<span className='badge bg-secondary'>Sin rol</span>))
+              return
+            }
+            const badges = roles.map((r) => (
+              <span key={r.id ?? r.name} className={`badge me-1 ${r.name === 'Admin' ? 'bg-danger' : 'bg-info'}`}>
+                {r.name}
+              </span>
+            ))
+            container.html(renderToString(<>{badges}</>))
+          }
+        },
+        {
           dataField: 'phone',
           caption: 'Celular',
+        },
+        {
+          dataField: 'updated_at',
+          caption: 'Actualizado',
+          dataType: 'datetime',
         },
         {
           dataField: 'sales_count',
@@ -210,7 +246,8 @@ const Users = ({ }) => {
 
     <Modal modalRef={passwordModalRef} title='Cambio de contraseña' onSubmit={onPasswordModalSubmit} size='sm'>
       <input ref={passwordIdRef} type='hidden' />
-      <PasswordFormGroup eRef={passwordRef} label='Contraseña nueva'/>
+      <PasswordFormGroup eRef={passwordRef} label='Contraseña nueva (mín. 12 caracteres)' />
+      <small className='text-muted d-block mt-1'>Al cambiarla, se invalida su token de sesión persistente.</small>
     </Modal>
   </>
   )

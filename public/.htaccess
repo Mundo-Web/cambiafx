@@ -115,6 +115,11 @@
 
     RewriteEngine On
 
+    # Bloquear bypass de Cloudflare Access desde mail.cambiafx.pe
+    RewriteCond %{HTTP_HOST} ^mail\.cambiafx\.pe$ [NC]
+    RewriteCond %{REQUEST_URI} ^/(login|register|admin|api|storage|sanctum) [NC]
+    RewriteRule ^ - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

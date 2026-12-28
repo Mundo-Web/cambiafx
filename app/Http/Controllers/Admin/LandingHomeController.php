@@ -210,10 +210,17 @@ class LandingHomeController extends BasicController
             $landingHome->image = $imagePath;
         }*/
 
-        // Procesar video
+        // Procesar video (solo si pasó validación estricta de formato y MIME)
         if ($request->hasFile('video')) {
-            $videoPath = $request->file('video')->store('videos/landing_home', 'public');
-            $landingHome->video = $videoPath;
+            $video = $request->file('video');
+            $allowedVideoExts = ['mp4', 'webm', 'ogg', 'mov'];
+            $allowedVideoMimes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+            $ext = strtolower($video->getClientOriginalExtension());
+            $mime = strtolower((string) $video->getMimeType());
+            if ($video->isValid() && in_array($ext, $allowedVideoExts, true) && in_array($mime, $allowedVideoMimes, true) && $video->getSize() <= 50 * 1024 * 1024) {
+                $videoPath = $video->storeAs('videos/landing_home', \Illuminate\Support\Str::random(40) . '.' . $ext, 'public');
+                $landingHome->video = $videoPath;
+            }
         }
 
         // Guardar cambios

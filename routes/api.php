@@ -149,7 +149,7 @@ Route::get('/payment-methods/immediate-24h', function() {
     return \App\Models\PaymentMethod::active()->visible()->immediate24H()->ordered()->get();
 });
 
-Route::post('/reclamos', [ComplaintController::class, 'store']);
+Route::post('/reclamos', [ComplaintController::class, 'store'])->middleware('throttle:5,1');
 
 Route::get('/generals/get-socials', [GeneralController::class, 'getSocials']);
 Route::get('/generals/get-apps', [GeneralController::class, 'getApps']);
@@ -164,8 +164,8 @@ Route::get('/generals/get-transactional-landings', [GeneralController::class, 'g
 Route::get('/items/get-destacados', [ItemController::class, 'getDestacados']);
 Route::get('/items/get-testimonies', [TestimonyController::class, 'getTestimonies']);
 /*OTROS */
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/signup', [AuthController::class, 'signup']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/signup', [AuthController::class, 'signup'])->middleware('throttle:5,1');
 Route::get('/sliders/media/{uuid}', [AdminSliderController::class, 'media']);
 
 Route::get('/landing_home/media/{uuid}', [LandingHomeController::class, 'media']);
@@ -211,10 +211,10 @@ Route::post('/infoproducts/paginate', [InfoproductController::class, 'paginate']
 Route::post('/items/paginate', [ItemController::class, 'paginate']);
 Route::post('/supplies/paginate', [SupplyController::class, 'paginate']);
 
-Route::post('/messages', [MessageController::class, 'save']);
-Route::post('/appointments', [MessageController::class, 'save']);
-Route::post('/subscriptions', [SubscriptionController::class, 'save']);
-Route::post('/campaign-subscriptions', [CampaignSubscriptionController::class, 'save']);
+Route::post('/messages', [MessageController::class, 'save'])->middleware('throttle:10,1');
+Route::post('/appointments', [MessageController::class, 'save'])->middleware('throttle:10,1');
+Route::post('/subscriptions', [SubscriptionController::class, 'save'])->middleware('throttle:10,1');
+Route::post('/campaign-subscriptions', [CampaignSubscriptionController::class, 'save'])->middleware('throttle:10,1');
 
 
 Route::get('/cover/{uuid}', [CoverController::class, 'full']);

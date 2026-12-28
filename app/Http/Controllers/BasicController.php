@@ -417,12 +417,26 @@ class BasicController extends Controller
         $body[$field] = $result['filename'];
       }
 
-      // Procesar videos
+      // Procesar videos (validación estricta de extensión, MIME y tamaño)
+      $allowedVideoExts = ['mp4', 'webm', 'ogg', 'mov'];
+      $allowedVideoMimes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+      $maxVideoBytes = 50 * 1024 * 1024; // 50MB
       foreach ($this->videoFields as $field) {
         if (!$request->hasFile($field)) continue;
         $full = $request->file($field);
+        if (!$full->isValid()) {
+          throw new Exception('El archivo de video no es válido.');
+        }
+        $ext = strtolower($full->getClientOriginalExtension());
+        $mime = strtolower((string) $full->getMimeType());
+        if (!in_array($ext, $allowedVideoExts, true) || !in_array($mime, $allowedVideoMimes, true) || $full->getSize() > $maxVideoBytes) {
+          DB::connection()->rollBack();
+          $response = new Response();
+          $response->status = 422;
+          $response->message = 'Formato de video no permitido. Solo MP4, WEBM, OGG o MOV (máx. 50MB).';
+          return \response($response->toArray(), $response->status);
+        }
         $uuid = Crypto::randomUUID();
-        $ext = $full->getClientOriginalExtension();
         $path = "videos/{$snake_case}/{$uuid}.{$ext}";
         Storage::put($path, file_get_contents($full));
         $body[$field] = "{$uuid}.{$ext}";
