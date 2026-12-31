@@ -12,9 +12,17 @@ class CampaignSubscriptionController extends BasicController
 
     public function beforeSave(Request $request): array
     {
+        if ($request->filled('website')) {
+            throw new \Exception('Solicitud inválida.');
+        }
+
+        if (!\App\Http\Services\TurnstileService::verify($request->input('cf_turnstile_response'), 'campaign', $request->ip())) {
+            throw new \Exception('No pudimos verificar que seas humano. Intenta nuevamente.');
+        }
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'email:rfc', 'max:255', new \App\Rules\SafeEmail()],
             'phone' => 'required|string|max:25',
             'transactional_landing_id' => 'nullable|exists:transactional_landings,id',
             'campaign_name' => 'nullable|string|max:255',

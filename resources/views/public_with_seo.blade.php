@@ -24,6 +24,7 @@ $jsonLD = App\Helpers\SeoHelper::getJsonLD();
     <meta name="author" content="{{ $seoData['company_name'] ?? 'CambiaFX' }}" />
     <meta name="robots" content="index, follow" />
     <meta name="csrf_token" content="{{ csrf_token() }}">
+    <script>window.__TURNSTILE_SITE_KEY__ = @json(config('services.turnstile.site_key'));</script>
 
     <!-- Open Graph Meta Tags para redes sociales -->
     @foreach($openGraphTags as $property => $content)

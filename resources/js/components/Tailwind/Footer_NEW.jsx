@@ -10,6 +10,7 @@ import { useTranslation } from "../../hooks/useTranslation";
 import Swal from "sweetalert2";
 import SubscriptionsRest from "../../Actions/SubscriptionsRest";
 import Global from "../../Utils/Global";
+import TurnstileWidget from "../Security/TurnstileWidget";
 
 ReactModal.setAppElement("#app");
 
@@ -140,6 +141,8 @@ const Footer = ({ terms, footerLinks = [] }) => {
     const emailRefMobile = useRef(); // Referencia separada para mobile
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
     // Función para limpiar el formulario de suscripción
     const clearEmailForm = () => {
@@ -209,11 +212,14 @@ const Footer = ({ terms, footerLinks = [] }) => {
         const request = {
             email: emailValue.trim(),
             status: 1,
+            website: e.currentTarget.elements?.website?.value || "",
+            cf_turnstile_response: turnstileToken,
         };
 
         try {
             const result = await subscriptionsRest.save(request);
             setSaving(false);
+            setTurnstileResetKey((k) => k + 1);
 
             if (!result) {
                 // Mostrar error personalizado
@@ -404,6 +410,12 @@ const Footer = ({ terms, footerLinks = [] }) => {
                                             transition: { duration: 0.2 }
                                         }}
                                     />
+                                    <TurnstileWidget
+                                        action="subscription"
+                                        size="compact"
+                                        onVerify={setTurnstileToken}
+                                        resetKey={turnstileResetKey}
+                                    />
                                     <motion.button
                                         type="submit"
                                         disabled={saving || !termsAccepted}
@@ -448,6 +460,12 @@ const Footer = ({ terms, footerLinks = [] }) => {
                                         }}
                                     />
                                     
+                                    <TurnstileWidget
+                                        action="subscription"
+                                        size="compact"
+                                        onVerify={setTurnstileToken}
+                                        resetKey={turnstileResetKey}
+                                    />
                                     <motion.button
                                         type="submit"
                                         disabled={saving || !termsAccepted}

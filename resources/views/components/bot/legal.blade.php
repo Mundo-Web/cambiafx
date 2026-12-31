@@ -12,7 +12,7 @@
 
     $isTerms = ($policyType ?? '') === 'terms_conditions';
     $title = $isTerms ? 'Términos y Condiciones de Uso' : 'Políticas de Privacidad y Protección de Datos';
-    $content = $getVal($policyContent, 'description') ?? '';
+    $content = $getVal($policyContent ?? null, 'description') ?? '';
 @endphp
 
 <article class="bot-semantic-legal max-w-4xl mx-auto px-4 py-8 text-gray-900 font-sans" itemscope itemtype="https://schema.org/WebPage">

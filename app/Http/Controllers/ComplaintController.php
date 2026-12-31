@@ -40,13 +40,21 @@ class ComplaintController extends BasicController
 
     public function store(Request $request)
     {
+        if ($request->filled('website')) {
+            return response()->json(['success' => false, 'message' => 'Solicitud inválida.'], 422);
+        }
+
+        if (!\App\Http\Services\TurnstileService::verify($request->input('cf_turnstile_response'), 'complaint', $request->ip())) {
+            return response()->json(['success' => false, 'message' => 'No pudimos verificar que seas humano. Intenta nuevamente.'], 422);
+        }
+
         $validated = $request->validate([
             'nombre' => 'required|string|max:100',
             'apellido' => 'required|string|max:100',
             'tipoDocumento' => 'required|in:dni,ce,pasaporte,ruc',
             'numeroDocumento' => 'required|string|max:20',
             'telefono' => 'required|string|max:20',
-            'email' => 'required|email|max:100',
+            'email' => ['required', 'email:rfc', 'max:100', new \App\Rules\SafeEmail()],
             'direccion' => 'required|string|max:255',
             'departamento' => 'required|string|max:100',
             'provincia' => 'required|string|max:100',

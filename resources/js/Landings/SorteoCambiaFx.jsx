@@ -9,6 +9,7 @@ import { motion } from "framer-motion";
 import axios from "axios";
 import Swal from "sweetalert2";
 import TextWithHighlight from "../Utils/TextWithHighlight";
+import TurnstileWidget from "../components/Security/TurnstileWidget";
 
 const StepsSection = lazy(
     () => import("../components/Tailwind/CambiaFX/StepsSection"),
@@ -25,6 +26,8 @@ const SorteoCambiaFx = ({ landing = {} }) => {
     const [email, setEmail] = useState("");
     const [phone, setPhone] = useState("");
     const [consent, setConsent] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -111,6 +114,8 @@ const SorteoCambiaFx = ({ landing = {} }) => {
                 phone,
                 transactional_landing_id: landing.id,
                 campaign_name: landing.campaign_name || landing.name,
+                website: e.currentTarget.elements?.website?.value || "",
+                cf_turnstile_response: turnstileToken,
                 ...utms
             });
 
@@ -131,6 +136,7 @@ const SorteoCambiaFx = ({ landing = {} }) => {
             });
         } finally {
             setSubmitting(false);
+            setTurnstileResetKey((k) => k + 1);
         }
     };
 
@@ -490,6 +496,13 @@ const SorteoCambiaFx = ({ landing = {} }) => {
                                         Acepto las bases del sorteo y autorizo a Cambia FX a contactarme para fines relacionados con esta promoción.
                                     </span>
                                 </label>
+
+                                <TurnstileWidget
+                                    action="campaign"
+                                    onVerify={setTurnstileToken}
+                                    resetKey={turnstileResetKey}
+                                    className="mb-4"
+                                />
 
                                 <motion.button
                                     type="submit"

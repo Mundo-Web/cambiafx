@@ -23,6 +23,10 @@ class MessageController extends BasicController
             throw new \Exception('Solicitud inválida.');
         }
 
+        if (!\App\Http\Services\TurnstileService::verify($request->input('cf_turnstile_response'), 'contact', $request->ip())) {
+            throw new \Exception('No pudimos verificar que seas humano. Intenta nuevamente.');
+        }
+
         $messages = [
             'name.required' => 'El nombre es obligatorio.',
             'name.string' => 'El nombre debe ser una cadena de texto.',
@@ -38,7 +42,7 @@ class MessageController extends BasicController
         // Validación estricta de los datos con límites de longitud
         $validatedData = $request->validate([
             'name' => 'required|string|max:150',
-            'email' => 'nullable|email|max:320',
+            'email' => ['nullable', 'email:rfc', 'max:320', new \App\Rules\SafeEmail()],
             'phone' => 'nullable|string|max:30',
             'contact_type' => 'nullable|string|max:50',
             'ruc' => 'nullable|string|max:20',

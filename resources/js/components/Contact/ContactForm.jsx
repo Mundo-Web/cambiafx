@@ -9,6 +9,7 @@ import {
 import MessagesRest from "../../Actions/MessagesRest";
 import Swal from "sweetalert2";
 import { useTranslation } from "../../hooks/useTranslation";
+import TurnstileWidget from "../Security/TurnstileWidget";
 
 const messagesRest = new MessagesRest();
 
@@ -159,6 +160,8 @@ const ContactForm = ({}) => {
     const descriptionRef = useRef();
 
     const [sending, setSending] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
     const onMessageSubmit = async (e) => {
         e.preventDefault();
@@ -169,10 +172,13 @@ const ContactForm = ({}) => {
             email: emailRef.current.value,
             subject: formData.phone,
             description: descriptionRef.current.value,
+            website: e.currentTarget.elements?.website?.value || "",
+            cf_turnstile_response: turnstileToken,
         };
 
         const result = await messagesRest.save(request);
         setSending(false);
+        setTurnstileResetKey((k) => k + 1);
         window.location.href = "/thanks";
         if (!result) return;
 
@@ -289,6 +295,12 @@ const ContactForm = ({}) => {
                     </label>
                 </div>
             </div>
+
+            <TurnstileWidget
+                action="contact"
+                onVerify={setTurnstileToken}
+                resetKey={turnstileResetKey}
+            />
 
             <button
                 disabled={sending}

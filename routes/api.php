@@ -149,7 +149,7 @@ Route::get('/payment-methods/immediate-24h', function() {
     return \App\Models\PaymentMethod::active()->visible()->immediate24H()->ordered()->get();
 });
 
-Route::post('/reclamos', [ComplaintController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/reclamos', [ComplaintController::class, 'store'])->middleware('throttle:public-form');
 
 Route::get('/generals/get-socials', [GeneralController::class, 'getSocials']);
 Route::get('/generals/get-apps', [GeneralController::class, 'getApps']);
@@ -211,10 +211,10 @@ Route::post('/infoproducts/paginate', [InfoproductController::class, 'paginate']
 Route::post('/items/paginate', [ItemController::class, 'paginate']);
 Route::post('/supplies/paginate', [SupplyController::class, 'paginate']);
 
-Route::post('/messages', [MessageController::class, 'save'])->middleware('throttle:10,1');
-Route::post('/appointments', [MessageController::class, 'save'])->middleware('throttle:10,1');
-Route::post('/subscriptions', [SubscriptionController::class, 'save'])->middleware('throttle:10,1');
-Route::post('/campaign-subscriptions', [CampaignSubscriptionController::class, 'save'])->middleware('throttle:10,1');
+Route::post('/messages', [MessageController::class, 'save'])->middleware('throttle:public-form');
+Route::post('/appointments', [MessageController::class, 'save'])->middleware('throttle:public-form');
+Route::post('/subscriptions', [SubscriptionController::class, 'save'])->middleware('throttle:public-form');
+Route::post('/campaign-subscriptions', [CampaignSubscriptionController::class, 'save'])->middleware('throttle:public-form');
 
 
 Route::get('/cover/{uuid}', [CoverController::class, 'full']);

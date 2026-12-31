@@ -16,6 +16,7 @@ import Swal from "sweetalert2";
 import GeneralRest from "./actions/GeneralRest";
 import ServiceSeccionFaq from "./components/Tailwind/CambioGerencia/ServiceSeccionFaq";
 import CintilloSection from "./components/Tailwind/CambiaFX/CintilloSection";
+import TurnstileWidget from "./components/Security/TurnstileWidget";
 // Importaciones de Swiper para la versión móvil
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination } from "swiper/modules";
@@ -276,6 +277,8 @@ const ContactoPage = ({ landing, sedes, whatsapp, staff,faqs }) => {
     const lastnameRef = useRef()
 
     const [sending, setSending] = useState(false)
+    const [turnstileToken, setTurnstileToken] = useState('')
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0)
 
     // Función para limpiar el formulario
     const clearForm = () => {
@@ -308,11 +311,13 @@ const ContactoPage = ({ landing, sedes, whatsapp, staff,faqs }) => {
             description: descriptionRef.current.value,
             contact_type: 'personal',
             subject: 'Contacto desde formulario',
-
+            website: e.currentTarget.elements?.website?.value || '',
+            cf_turnstile_response: turnstileToken,
         }
 
         const result = await messagesRest.save(request);
         setSending(false)
+        setTurnstileResetKey((k) => k + 1)
 
         if (!result) {
             // Mostrar error personalizado ya que las notificaciones automáticas están deshabilitadas
@@ -561,6 +566,11 @@ const ContactoPage = ({ landing, sedes, whatsapp, staff,faqs }) => {
                                 whileFocus={{ scale: 1.01 }}
                                 whileHover={{ scale: 1.01 }}
                                 style={{ transition: 'transform 0.2s ease-in-out' }}
+                            />
+                            <TurnstileWidget
+                                action="contact"
+                                onVerify={setTurnstileToken}
+                                resetKey={turnstileResetKey}
                             />
                             <motion.button
                                 type="submit"

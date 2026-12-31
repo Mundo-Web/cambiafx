@@ -28,6 +28,19 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(1024)->by($request->user()?->id ?: $request->ip());
         });
 
+        RateLimiter::for('public-form', function (Request $request) {
+            $limits = [
+                Limit::perMinute(8)->by('ip:' . $request->ip()),
+            ];
+
+            $email = strtolower(trim((string) $request->input('email', '')));
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $limits[] = Limit::perMinutes(10, 2)->by('email:' . $email);
+            }
+
+            return $limits;
+        });
+
         $this->routes(function () {
             Route::middleware('api')
                 ->prefix('api')

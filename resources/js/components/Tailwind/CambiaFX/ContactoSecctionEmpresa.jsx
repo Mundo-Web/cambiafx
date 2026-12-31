@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react'
 import Swal from 'sweetalert2'
 import MessagesRest from '../../../Actions/MessagesRest'
 import TextWithHighlight from '../../../Utils/TextWithHighlight';
+import TurnstileWidget from '../../Security/TurnstileWidget';
 
 export default function ContactoSecctionEmpresa({landing}) {
     const messagesRest = new MessagesRest();
@@ -14,6 +15,8 @@ export default function ContactoSecctionEmpresa({landing}) {
     });
 
     const [sending, setSending] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState('');
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
@@ -48,6 +51,8 @@ export default function ContactoSecctionEmpresa({landing}) {
                 ruc: formData.ruc,
                 contact_type: 'empresa',
                 subject: 'Contacto Empresarial',
+                website: e.currentTarget.elements?.website?.value || '',
+                cf_turnstile_response: turnstileToken,
                 description: `Solicitud de información empresarial.
                 
 Datos de contacto:
@@ -95,6 +100,7 @@ La empresa está interesada en conocer más sobre los servicios de cambio de mon
             });
         } finally {
             setSending(false);
+            setTurnstileResetKey((k) => k + 1);
         }
     };
 
@@ -182,6 +188,13 @@ La empresa está interesada en conocer más sobre los servicios de cambio de mon
                                             required
                                         />
                                     </div>
+
+                                    <TurnstileWidget
+                                        action="contact"
+                                        theme="dark"
+                                        onVerify={setTurnstileToken}
+                                        resetKey={turnstileResetKey}
+                                    />
 
                                     {/* Botón de envío */}
                                     <div className="pt-4">

@@ -18,8 +18,12 @@ class SubscriptionController extends BasicController
             throw new \Exception('Solicitud inválida.');
         }
 
+        if (!\App\Http\Services\TurnstileService::verify($request->input('cf_turnstile_response'), 'subscription', $request->ip())) {
+            throw new \Exception('No pudimos verificar que seas humano. Intenta nuevamente.');
+        }
+
         $validated = $request->validate([
-            'email' => 'required|email:rfc|max:320',
+            'email' => ['required', 'email:rfc', 'max:320', new \App\Rules\SafeEmail()],
         ]);
 
         $email = strtolower(trim($validated['email']));

@@ -23,6 +23,7 @@ import Header from "./components/Tailwind/Header";
 import { motion, AnimatePresence } from "framer-motion";
 import { Cookies } from "sode-extend-react";
 import HtmlContent from "./Utils/HtmlContent";
+import TurnstileWidget from "./components/Security/TurnstileWidget";
 
 const LibroDeReclamaciones = ({ sedes, servicios, terms }) => {
     const [formData, setFormData] = useState({
@@ -52,6 +53,8 @@ const LibroDeReclamaciones = ({ sedes, servicios, terms }) => {
     });
     const [showConfirmation, setShowConfirmation] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileResetKey, setTurnstileResetKey] = useState(0);
     const [numeroReclamo, setNumeroReclamo] = useState("");
     const [archivosAdjuntos, setArchivosAdjuntos] = useState([]);
     const [errores, setErrores] = useState({});
@@ -479,6 +482,13 @@ const LibroDeReclamaciones = ({ sedes, servicios, terms }) => {
                 formDataToSend.append(`archivos[${index}]`, file);
             });
 
+            // Anti-bot: honeypot + Cloudflare Turnstile
+            formDataToSend.append(
+                "website",
+                document.getElementById("website_complaint")?.value || ""
+            );
+            formDataToSend.append("cf_turnstile_response", turnstileToken);
+
             // Obtener el token CSRF de la meta tag
             const csrfToken = document.querySelector(
                 'meta[name="csrf-token"]'
@@ -500,9 +510,11 @@ const LibroDeReclamaciones = ({ sedes, servicios, terms }) => {
                 setNumeroReclamo(data.numero_reclamo);
                 setSubmitted(true);
             } else {
+                setTurnstileResetKey((k) => k + 1);
                 throw new Error(data.message || "Error al procesar el reclamo");
             }
         } catch (error) {
+            setTurnstileResetKey((k) => k + 1);
             console.error("Error al enviar el reclamo:", error);
             alert(`Error al enviar el reclamo: ${error.message}`);
         }
@@ -1870,6 +1882,13 @@ const LibroDeReclamaciones = ({ sedes, servicios, terms }) => {
                             </div>
                         </div>
                     )}
+
+                    <TurnstileWidget
+                        action="complaint"
+                        onVerify={setTurnstileToken}
+                        resetKey={turnstileResetKey}
+                        className="mb-4"
+                    />
 
                     {/* Botón de envío */}
                     <button

@@ -15,6 +15,7 @@ $isBot = \App\Helpers\BotDetector::isBot();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf_token" content="{{ csrf_token() }}">
+    <script>window.__TURNSTILE_SITE_KEY__ = @json(config('services.turnstile.site_key'));</script>
     <!-- Preconnect & DNS-Prefetch indispensables para analítica y rendimiento -->
     <link rel="preconnect" href="https://www.googletagmanager.com">
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
